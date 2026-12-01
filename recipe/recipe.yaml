@@ -1,8 +1,8 @@
 schema_version: 1
 
 context:
-  version: "5.6.0"
-  build_number: 11
+  version: "5.7.0"
+  build_number: 0
 
 package:
   name: moab
@@ -10,7 +10,7 @@ package:
 
 source:
   url: https://web.cels.anl.gov/projects/sigma/downloads/moab/moab-${{ version }}.tar.gz
-  sha256: 8d24a38619eb9fd326c7bdf9fdb01466149a0ab7dc3ef1caffda728858bf5a85
+  sha256: 0203b8d83fe484d2f9b9c8e23db2228a305a87001c79ca9330164565e05fba64
 
 build:
   # add build string so packages can depend on
