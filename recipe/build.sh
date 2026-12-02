@@ -24,7 +24,7 @@ if [[ "${target_platform}" == osx-* ]]; then
   # MOAB adds -lstdc++ to its link interface (for Fortran programs linking a
   # static libMOAB) when a test link with clang++ succeeds; gfortran then fails
   # to find libstdc++, which macOS does not have. libMOAB is shared and already
-  # links libc++, so skip the check.
+  # links libc++, so skip the check. Drop this in 5.8.0 if MOAB fixes the check.
   cmake_args+=(-DMOAB_HAVE_LIBSTDCXX=OFF)
 fi
 
