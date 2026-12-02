@@ -71,7 +71,9 @@ requirements:
     - metis
     - if: mpi != "nompi"
       then:
-        - mpi [build=${{ mpi }}]
+        # the MPI library itself (not just the `mpi` metapackage), so that its
+        # run_exports make it a run dependency
+        - ${{ mpi }}
         - zoltan [build=${{ mpi_prefix }}_*]
   run:
     - hdf5 * [build=${{ mpi_prefix }}_*]
@@ -85,9 +87,7 @@ requirements:
           then: libpnetcdf * [build=${{ mpi_prefix }}_*]
     - metis
     - if: mpi != "nompi"
-      then:
-        - mpi * [build=${{ mpi }}]
-        - zoltan * [build=${{ mpi_prefix }}_*]
+      then: zoltan * [build=${{ mpi_prefix }}_*]
     - if: mpi == "openmpi"
       then: openssh
   run_exports:
