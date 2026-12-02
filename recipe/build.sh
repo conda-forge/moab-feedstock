@@ -22,6 +22,14 @@ cmake_args=(
   -DENABLE_TESTING=ON
 )
 
+if [[ "${target_platform}" == osx-* ]]; then
+  # MOAB adds -lstdc++ to its link interface (for Fortran programs linking a
+  # static libMOAB) when a test link with clang++ succeeds; gfortran then fails
+  # to find libstdc++, which macOS does not have. libMOAB is shared and already
+  # links libc++, so skip the check.
+  cmake_args+=(-DMOAB_HAVE_LIBSTDCXX=OFF)
+fi
+
 if [[ "${mpi}" != "nompi" ]]; then
   # Build with the MPI compiler wrappers, as the autotools build did: MOAB's
   # Fortran MPI tests link only the C MPI library otherwise
