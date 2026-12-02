@@ -9,7 +9,6 @@ cmake_args=(
   -DENABLE_FORTRAN=ON
   -DENABLE_BLASLAPACK=ON
   -DENABLE_EIGEN=ON
-  -DEIGEN3_DIR="${PREFIX}/include/eigen3"
   -DENABLE_HDF5=ON
   -DHDF5_ROOT="${PREFIX}"
   # Use h5cc/h5pcc rather than hdf5-config.cmake, so the exported MOAB target
@@ -18,7 +17,6 @@ cmake_args=(
   -DHDF5_NO_FIND_PACKAGE_CONFIG_FILE=ON
   -DENABLE_METIS=ON
   -DMETIS_DIR="${PREFIX}"
-  -DENABLE_PYMOAB=OFF
   -DENABLE_TESTING=ON
 )
 
