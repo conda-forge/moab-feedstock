@@ -99,12 +99,48 @@ requirements:
 tests:
   - package_contents:
       bin:
+        - mbconvert
+        - mbpart
         - if: tempest == "tempest"
           then: mbtempest
       lib:
         - MOAB
+        - if: mpi != "nompi"
+          then: mbcoupler
+      include:
+        - moab/Core.hpp
+        - moab/MOABConfig.h
+        - if: mpi != "nompi"
+          then:
+            - mbcoupler/Coupler.hpp
+            - mbcoupler/DataCoupler.hpp
+      files:
+        - lib/cmake/MOAB/MOABConfig.cmake
+        - lib/cmake/MOAB/MOABTargets.cmake
+        - lib/pkgconfig/MOAB.pc
+        - lib/moab.make
+
+  # a downstream CMake project, using both the MOAB_* variables and the
+  # MOAB::MOAB target
+  - files:
+      recipe:
+        - test/
+    requirements:
+      run:
+        - ${{ compiler("c") }}
+        - ${{ compiler("cxx") }}
+        - cmake
+        - ninja
+        # MOAB's public headers use Eigen
+        - eigen
+    script:
+      - cmake -S test -B build -G Ninja -DCMAKE_PREFIX_PATH="${PREFIX}"
+      - cmake --build build
+      - ./build/hello_vars
+      - ./build/hello_target
 
   - script:
+      - mbconvert -l
       - if: tempest == "tempest"
         then: mbtempest --help
 
