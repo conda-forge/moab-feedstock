@@ -13,6 +13,10 @@ source:
   # files the CMake build needs (e.g. config/TestBanners.cmake)
   url: https://bitbucket.org/fathomteam/moab/get/${{ version }}.tar.gz
   sha256: 256a573bd34d35fcc89904cd9322e2461815c0a102d626189a281a2ae90a13b3
+  patches:
+    # keep the library names and versions of the autotools build; can be
+    # dropped with the next minor version (run_exports pins x.x)
+    - 0001-cmake-keep-autotools-library-versions.patch
 
 build:
   # add build string so packages can depend on
