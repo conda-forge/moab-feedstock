@@ -2,15 +2,17 @@ schema_version: 1
 
 context:
   version: "5.7.0"
-  build_number: 0
+  build_number: 1
 
 package:
   name: moab
   version: ${{ version }}
 
 source:
-  url: https://web.cels.anl.gov/projects/sigma/downloads/moab/moab-${{ version }}.tar.gz
-  sha256: 0203b8d83fe484d2f9b9c8e23db2228a305a87001c79ca9330164565e05fba64
+  # The release tarball is made with autotools' `make dist` and leaves out
+  # files the CMake build needs (e.g. config/TestBanners.cmake)
+  url: https://bitbucket.org/fathomteam/moab/get/${{ version }}.tar.gz
+  sha256: 256a573bd34d35fcc89904cd9322e2461815c0a102d626189a281a2ae90a13b3
 
 build:
   # add build string so packages can depend on
@@ -31,11 +33,11 @@ build:
 requirements:
   build:
     - ${{ stdlib("c") }}
+    - ${{ compiler("c") }}
     - ${{ compiler("cxx") }}
     - ${{ compiler("fortran") }}
-    - automake
-    - libtool
-    - make
+    - cmake
+    - ninja
     - if: mpi == "openmpi"
       then: openssh
   host:
