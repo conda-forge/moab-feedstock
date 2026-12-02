@@ -17,6 +17,9 @@ source:
     # keep the library names and versions of the autotools build; can be
     # dropped with the next minor version (run_exports pins x.x)
     - 0001-cmake-keep-autotools-library-versions.patch
+    # compile and install the sources the autotools build did but CMake leaves
+    # out (DGMSolver, HiReconstruction, DataCoupler)
+    - 0002-cmake-build-sources-autotools-builds.patch
 
 build:
   # add build string so packages can depend on
