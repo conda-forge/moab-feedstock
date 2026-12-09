@@ -2,15 +2,24 @@ schema_version: 1
 
 context:
   version: "5.7.0"
-  build_number: 0
+  build_number: 1
 
 package:
   name: moab
   version: ${{ version }}
 
 source:
-  url: https://web.cels.anl.gov/projects/sigma/downloads/moab/moab-${{ version }}.tar.gz
-  sha256: 0203b8d83fe484d2f9b9c8e23db2228a305a87001c79ca9330164565e05fba64
+  # The release tarball is made with autotools' `make dist` and leaves out
+  # files the CMake build needs (e.g. config/TestBanners.cmake)
+  url: https://bitbucket.org/fathomteam/moab/get/${{ version }}.tar.gz
+  sha256: 256a573bd34d35fcc89904cd9322e2461815c0a102d626189a281a2ae90a13b3
+  patches:
+    # keep the library names and versions of the autotools build; can be
+    # dropped with the next minor version (run_exports pins x.x)
+    - 0001-cmake-keep-autotools-library-versions.patch
+    # compile and install the sources the autotools build did but CMake leaves
+    # out (DGMSolver, HiReconstruction, DataCoupler)
+    - 0002-cmake-build-sources-autotools-builds.patch
 
 build:
   # add build string so packages can depend on
@@ -31,11 +40,11 @@ build:
 requirements:
   build:
     - ${{ stdlib("c") }}
+    - ${{ compiler("c") }}
     - ${{ compiler("cxx") }}
     - ${{ compiler("fortran") }}
-    - automake
-    - libtool
-    - make
+    - cmake
+    - ninja
     - if: mpi == "openmpi"
       then: openssh
   host:
@@ -62,7 +71,9 @@ requirements:
     - metis
     - if: mpi != "nompi"
       then:
-        - mpi [build=${{ mpi }}]
+        # the MPI library itself (not just the `mpi` metapackage), so that its
+        # run_exports make it a run dependency
+        - ${{ mpi }}
         - zoltan [build=${{ mpi_prefix }}_*]
   run:
     - hdf5 * [build=${{ mpi_prefix }}_*]
@@ -76,9 +87,7 @@ requirements:
           then: libpnetcdf * [build=${{ mpi_prefix }}_*]
     - metis
     - if: mpi != "nompi"
-      then:
-        - mpi * [build=${{ mpi }}]
-        - zoltan * [build=${{ mpi_prefix }}_*]
+      then: zoltan * [build=${{ mpi_prefix }}_*]
     - if: mpi == "openmpi"
       then: openssh
   run_exports:
@@ -90,12 +99,48 @@ requirements:
 tests:
   - package_contents:
       bin:
+        - mbconvert
+        - mbpart
         - if: tempest == "tempest"
           then: mbtempest
       lib:
         - MOAB
+        - if: mpi != "nompi"
+          then: mbcoupler
+      include:
+        - moab/Core.hpp
+        - moab/MOABConfig.h
+        - if: mpi != "nompi"
+          then:
+            - mbcoupler/Coupler.hpp
+            - mbcoupler/DataCoupler.hpp
+      files:
+        - lib/cmake/MOAB/MOABConfig.cmake
+        - lib/cmake/MOAB/MOABTargets.cmake
+        - lib/pkgconfig/MOAB.pc
+        - lib/moab.make
+
+  # a downstream CMake project, using both the MOAB_* variables and the
+  # MOAB::MOAB target
+  - files:
+      recipe:
+        - test/
+    requirements:
+      run:
+        - ${{ compiler("c") }}
+        - ${{ compiler("cxx") }}
+        - cmake
+        - ninja
+        # MOAB's public headers use Eigen
+        - eigen
+    script:
+      - cmake -S test -B build -G Ninja -DCMAKE_PREFIX_PATH="${PREFIX}"
+      - cmake --build build
+      - ./build/hello_vars
+      - ./build/hello_target
 
   - script:
+      - mbconvert -l
       - if: tempest == "tempest"
         then: mbtempest --help
 
